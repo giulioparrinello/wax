@@ -45,6 +45,8 @@
        "names": {"33": ["33 giri", "33 rpm"], "45": ["45 giri", "45 rpm"], "slow": ["Lenta", "Slow"]}},
       {"id": "text", "it": "Titolo del brano", "en": "Song title", "values": ["wall", "corner", "brief", "off"],
        "names": {"wall": ["Dipinto sul muro", "Painted on the wall"], "corner": ["In basso", "At the bottom"], "brief": ["Solo al cambio", "Only on change"], "off": ["Nascosto", "Hidden"]}},
+      {"id": "clock", "it": "Orologio", "en": "Clock", "values": ["off", "wall", "corner"],
+       "names": {"off": ["No", "Off"], "wall": ["Grande sul muro", "Large on the wall"], "corner": ["Piccolo in alto", "Small at the top"]}},
       {"id": "film", "it": "Resa", "en": "Finish", "values": ["natural", "film", "soft", "bw"],
        "names": {"natural": ["Naturale", "Natural"], "film": ["Pellicola", "Film"], "soft": ["Morbida", "Soft"], "bw": ["Bianco e nero", "Black and white"]}}
     ]},
@@ -70,7 +72,7 @@
      "names": {"last": ["Ultimi 5 minuti", "Last 5 minutes"], "on": ["Sempre visibile", "Always shown"], "off": ["Nascosto", "Hidden"]}}
   ],
   "defaults": {"preset": "sunset", "view": "room", "tour": "off", "timer": "25", "timerEnd": "bell", "timerText": "last", "candle": 2, "flicker": 5, "spot": 2, "wash": 0, "washColor": "album", "lamp": 0, "window": 9,
-    "windowColor": "sunset", "weather": "clear", "sounds": "on", "weatherVol": 5, "noise": "none", "plinth": "cherry", "metal": "brass", "wall": "sand", "desk": "dark", "wax": "ivory", "speed": "33", "text": "wall", "film": "film",
+    "windowColor": "sunset", "weather": "clear", "sounds": "on", "weatherVol": 5, "noise": "none", "plinth": "cherry", "metal": "brass", "wall": "sand", "desk": "dark", "wax": "ivory", "speed": "33", "text": "wall", "clock": "off", "film": "film",
     "oled": "on", "brightness": 8, "sleep": "10", "sharp": "auto", "fps": "30", "lang": "it"},
   "presets": {
     "sunset": {"candle": 2, "spot": 2, "wash": 0, "washColor": "album", "lamp": 0, "window": 9, "windowColor": "sunset", "weather": "clear", "plinth": "cherry", "metal": "brass", "wall": "sand", "desk": "dark", "wax": "ivory", "film": "film"},

@@ -16,6 +16,8 @@
   #song b { display: block; font-size: calc(var(--u) * 2.9); font-weight: 600; font-stretch: 75%; line-height: 1.05; }
   #song span { color: rgb(243 231 211 / .78); font-size: calc(var(--u) * 1.55); }
   #song.off { opacity: 0; }
+  #hour { position: absolute; right: 5%; top: 7.5%; font-size: calc(var(--u) * 2.9); font-weight: 600; font-stretch: 75%; line-height: 1; color: rgb(243 231 211 / .86); font-variant-numeric: tabular-nums; text-shadow: 0 0 calc(var(--u) * 1.6) #000a; transition: opacity .8s; }
+  #hour.off { opacity: 0; }
 
   #menu { position: absolute; inset: auto 0 0; height: 39%; padding: 0 5% 3.6%; display: grid; grid-template: 1fr auto / 27% 1fr; align-items: center;
     background: linear-gradient(to top, #000 0%, rgb(0 0 0 / .90) 45%, rgb(0 0 0 / .62) 72%, transparent); transition: opacity .28s, transform .28s; }
@@ -95,6 +97,7 @@
 <div id="stage">
   <canvas id="c"></canvas>
   <div id="song" class="off"><b></b><span></span></div>
+  <div id="hour" class="off"></div>
   <div id="menu" class="off">
     <div id="wheel"><ol></ol></div>
     <div id="value" role="status" aria-live="polite"></div>
@@ -161,7 +164,7 @@ const set = app.set = (id, val) => {
   else if (opt.presets.candle[id] !== undefined) { E.cfg.preset = 'custom'; app.mine = Object.fromEntries(Object.keys(opt.presets.candle).map(k => [k, E.cfg[k]])); if (!q.has('clean')) try { localStorage.setItem('wax-mine', JSON.stringify(app.mine)); } catch {} }
   if ((id === 'candle' || id === 'preset') && E.out) newCandle();          // whoever touches the light wants a candle
   if (id === 'sharp') { fit(); if ((val === '720') !== E.small) E.setView(E.cfg.view); }
-  if (id === 'lang') speak();
+  if (id === 'lang') { speak(); app.hour = null; }
   if (id === 'tray' || id === 'lang') tray(id === 'tray');
   if (id === 'view') { E.setView(val); app.viewAt = performance.now(); }
   if (id === 'tour') app.viewAt = performance.now();
@@ -213,13 +216,23 @@ function tickTimer() {
   $('#left').classList.toggle('off', !show); if (show) $('#left').textContent = minutes(left);
 }
 
-// ---------- title: painted on the wall or in the corner ----------
+// ---------- title and clock: painted on the wall or in a corner ----------
+const h12 = new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12;
+const hour = () => { const d = q.has('hour') ? new Date(`2026-01-01T${q.get('hour')}`) : new Date(), h = d.getHours(); return (lang && h12 ? h % 12 || 12 : h) + ':' + String(d.getMinutes()).padStart(2, '0'); };
+/** Once a second: the clock changes with the minute. */
+function tickHour() { const s = hour(); if (s !== app.hour) { app.hour = s; if (E.cfg.clock !== 'off') songText(); } }
+/** The small one steps aside for the menu, but not on its own line. */
+const showHour = () => $('#hour').classList.toggle('off', E.cfg.clock === 'off' || (E.cfg.clock === 'wall' && E.cfg.view === 'room') || !!app.clock || !!app.ask || (app.open && rows[app.row].id !== 'clock'));
 function songText() {
-  const { title: t, artist: a } = app.now, wall = E.cfg.text === 'wall' && E.cfg.view === 'room';
+  const { title: t, artist: a } = app.now, room = E.cfg.view === 'room', wall = E.cfg.text === 'wall' && room, big = E.cfg.clock === 'wall' && room, s = app.hour ||= hour();
+  $('#hour').textContent = s; showHour();
+  const m = Math.floor(Date.now() / 60_000), far = E.cfg.oled === 'on' ? .7 : 0;                // never the same pixels for long
+  $('#hour').style.transform = `translate(calc(var(--u) * ${(Math.sin(m / 7) * far).toFixed(2)}), calc(var(--u) * ${(Math.cos(m / 5) * far).toFixed(2)}))`;
   $('#song b').textContent = t; $('#song span').textContent = a;
   $('#song').classList.toggle('off', wall || E.cfg.text === 'off' || app.open || app.clock || (E.cfg.text === 'brief' && performance.now() > (app.briefUntil || 0)));
   const k = document.createElement('canvas'); k.width = 1024; k.height = 384; const c = k.getContext('2d');
   c.fillStyle = '#000'; c.fillRect(0, 0, 1024, 384); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  if (big) return paintHour(k, c, s, wall ? t : '', a);
   let size = 150, lines; const fit = (s, w) => { c.font = `600 ${s}px Archivo`; c.fontStretch = 'extra-condensed'; return c.measureText(w).width <= 990; };
   for (; size > 60; size -= 6) {
     const words = t.split(' '); lines = ['']; for (const w of words) { const n = (lines.at(-1) + ' ' + w).trim(); if (fit(size, n) || !lines.at(-1)) lines[lines.length - 1] = n; else lines.push(w); }
@@ -228,6 +241,13 @@ function songText() {
   const h = lines.length * size * .92 + 74; let y = (384 - h) / 2 + size * .80; fit(size, '');
   for (const l of lines) { c.fillText(l, 512, y); y += size * .92; }
   c.font = '400 46px Archivo'; c.fontStretch = 'normal'; c.globalAlpha = .82; c.fillText(a, 512, y - size * .80 + 66, 980);
+  E.setText(k);
+}
+/** The time large on the wall, the song small underneath. */
+function paintHour(k, c, s, t, a) {
+  const line = (weight, width, size, w, y) => { c.font = `${weight} ${size}px Archivo`; c.fontStretch = width; c.fillText(w, 512, y, 980); };
+  line(600, 'extra-condensed', t ? 240 : 268, s, t ? 214 : 288);
+  if (t) { line(600, 'extra-condensed', 60, t, 300); c.globalAlpha = .82; line(400, 'normal', 40, a, 354); }
   E.setText(k);
 }
 /** A song from Spotify: undefined when the account is gone, null when nothing plays. */
@@ -264,6 +284,7 @@ function pause() {
 // ---------- menu ----------
 const css = (id, v) => { const c = v === 'album' ? E.albumColor : opt.tints[id][v], k = id === 'metal' ? [.83, .58, .27] : id === 'washColor' ? [1, 1, 1] : [.62, .62, .62]; const m = c.map((x, i) => x * k[i]), t = Math.max(1, ...m); return `rgb(${m.map(x => Math.round(255 * Math.pow(x / t, 1 / 2.2)))})`; };
 function draw() {
+  showHour();
   const r = rows[app.row]; $('#menu').classList.toggle('off', !app.open);
   $('#tune').textContent = (app.open ? ['Chiudi', 'Close'] : ['Personalizza', 'Customise'])[lang]; $('#tune').setAttribute('aria-expanded', app.open); $('#candle').textContent = 'Timer'; if (!app.open) return;
   const ol = $('#wheel ol'); if (!ol.children.length) for (const x of rows) { const li = document.createElement('li'); li.textContent = x[lang ? 'en' : 'it']; ol.append(li); }
@@ -356,7 +377,7 @@ let touchedAt = performance.now(), stillAt = 0;
 /** Somebody is here. True when it was dark: the first key only wakes it. */
 function touch() { const was = E.dimTo === 0; touchedAt = performance.now(); if (app.night) { app.night = false; if (E.out) newCandle(); } E.dimTo = 1; return was; }
 setInterval(() => {
-  tickTimer(); const now = performance.now(), playing = app.live ? app.live.playing : app.playing, s = E.cfg.sleep;
+  tickTimer(); tickHour(); const now = performance.now(), playing = app.live ? app.live.playing : app.playing, s = E.cfg.sleep;
   if (playing) { if (stillAt) touchedAt = now; stillAt = 0; } else stillAt ||= now;
   if (q.has('clean')) return;
   const dark = app.night || (stillAt && s !== 'never' && now - Math.max(stillAt, touchedAt) > s * 60_000);

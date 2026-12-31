@@ -376,7 +376,7 @@ export class Engine {
       shadow(this.shadow, 'shadow', lights.slice(1), W4 || { uBase: this.black, uStood: [0, 0, 0, 0] });
     }
     if (ch || this.slide) {
-      const wallText = c.text === 'wall' && v.name === 'room' ? 1 : 0;
+      const wallText = (c.text === 'wall' || c.clock === 'wall') && v.name === 'room' ? 1 : 0;
       const light = { uCandle: t.candle, uKc: k.candle, uDisc: v.disc, uSpindle: [S[0], S[1]], uGaps: this.gapRadii(), uLamp: t.lamp, uWindow: t.window, uWash: t.wash, uSpot: t.spot, uMask0: t.mask0, uMask1: t.mask1, uMask2: t.mask2, uShadow: this.shadow.tex[0], uCover: this.cover, uText: this.text,
         uBurn: [wax ? 1 : 0, wax ? wax.f : 0], uAddA: wax?.tex.add0 ?? this.black, uAddB: wax?.tex.add1 ?? this.black, uRatioA: wax?.tex.ratio0 ?? this.same, uRatioB: wax?.tex.ratio1 ?? this.same,
         uK: LAMPS.map(n => k[n]), uLampC: C.lamp, uWindowC: sky.type ? [0, 0, 0] : C.window, uWashC: C.wash, uSpotC: C.spot, uPlinth: T.plinth[c.plinth], uWallC: T.wall[c.wall], uWax: T.wax[c.wax], uDesk: T.desk[c.desk], uMetal: T.metal[c.metal],
