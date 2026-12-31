@@ -1,0 +1,99 @@
+{
+  "sections": [
+    {"id": "scene", "it": "Scena", "en": "Scene", "rows": [
+      {"id": "preset", "it": "Atmosfera", "en": "Mood", "values": ["sunset", "candle", "rain", "club", "moon", "snow", "forest", "lamp", "gallery", "album", "storm", "noir", "custom"],
+       "names": {"sunset": ["Agosto", "August"], "candle": ["Lume di candela", "Candlelight"], "rain": ["Pioggia d'autunno", "Autumn rain"], "club": ["Jazz club", "Jazz club"], "moon": ["Notte di luna", "Moonlight"], "snow": ["Prima neve", "First snow"], "forest": ["Bosco", "Forest"], "lamp": ["Anni Settanta", "Seventies"], "gallery": ["Galleria", "Gallery"], "album": ["Colori dell'album", "Album colours"], "storm": ["Temporale", "Storm"], "noir": ["Noir", "Noir"], "custom": ["Mia", "Mine"]}},
+      {"id": "view", "it": "Vista", "en": "View", "values": ["room", "close", "top", "dark"],
+       "names": {"room": ["Stanza", "Room"], "close": ["Primo piano", "Close-up"], "top": ["Dall'alto", "From above"], "dark": ["Nero assoluto", "Pure black"]}},
+      {"id": "tour", "it": "Cambia vista da sola", "en": "Change view by itself", "values": ["off", "song", "10"],
+       "names": {"off": ["No", "No"], "song": ["A ogni brano", "Every song"], "10": ["Ogni 10 minuti", "Every 10 minutes"]}}
+    ]},
+    {"id": "light", "it": "Luci", "en": "Lights", "rows": [
+      {"id": "candle", "it": "Candela", "en": "Candle", "range": [0, 10]},
+      {"id": "flicker", "it": "Movimento della fiamma", "en": "Flame movement", "range": [0, 10]},
+      {"id": "spot", "it": "Faretto", "en": "Spotlight", "range": [0, 10]},
+      {"id": "wash", "it": "Luce sul muro", "en": "Wall light", "range": [0, 10]},
+      {"id": "washColor", "it": "Colore sul muro", "en": "Wall light colour", "values": ["album", "amber", "rose", "red", "violet", "blue", "teal", "green", "white"], "colors": true,
+       "names": {"album": ["Dall'album", "From the album"], "amber": ["Ambra", "Amber"], "rose": ["Rosa", "Rose"], "red": ["Rosso", "Red"], "violet": ["Viola", "Violet"], "blue": ["Blu", "Blue"], "teal": ["Petrolio", "Teal"], "green": ["Verde", "Green"], "white": ["Bianco", "White"]}},
+      {"id": "lamp", "it": "Lampada", "en": "Lamp", "range": [0, 10]},
+      {"id": "window", "it": "Finestra", "en": "Window", "range": [0, 10]},
+      {"id": "windowColor", "it": "Luce della finestra", "en": "Window light", "values": ["clock", "moon", "dawn", "day", "sunset"],
+       "names": {"clock": ["Segue l'ora", "Follows the clock"], "moon": ["Luna", "Moon"], "dawn": ["Alba", "Dawn"], "day": ["Giorno", "Day"], "sunset": ["Tramonto", "Sunset"]}}
+    ]},
+    {"id": "weather", "it": "Meteo", "en": "Weather", "rows": [
+      {"id": "weather", "it": "Fuori", "en": "Outside", "values": ["clear", "rain", "storm", "wind", "snow"],
+       "names": {"clear": ["Sereno", "Clear"], "rain": ["Pioggia", "Rain"], "storm": ["Temporale", "Storm"], "wind": ["Vento", "Wind"], "snow": ["Neve", "Snow"]}},
+      {"id": "sounds", "it": "Suoni", "en": "Sounds", "values": ["on", "off"], "names": {"on": ["Accesi", "On"], "off": ["Spenti", "Off"]}},
+      {"id": "weatherVol", "it": "Volume dei suoni", "en": "Sound volume", "range": [0, 10], "zero": ["Muto", "Mute"]},
+      {"id": "noise", "it": "Rumore di fondo", "en": "Background noise", "values": ["none", "white", "pink", "brown"],
+       "names": {"none": ["Nessuno", "None"], "white": ["Bianco, come una TV", "White, like static"], "pink": ["Rosa, come una cascata", "Pink, like a waterfall"], "brown": ["Marrone, come un aereo", "Brown, like a plane"]}}
+    ]},
+    {"id": "look", "it": "Materiali", "en": "Materials", "rows": [
+      {"id": "plinth", "it": "Giradischi", "en": "Turntable", "values": ["walnut", "ebony", "cherry", "ash", "green", "wine", "blue"], "colors": true,
+       "names": {"walnut": ["Noce", "Walnut"], "ebony": ["Ebano", "Ebony"], "cherry": ["Ciliegio", "Cherry"], "ash": ["Frassino", "Ash"], "green": ["Verde bosco", "Forest green"], "wine": ["Vinaccia", "Oxblood"], "blue": ["Blu notte", "Midnight blue"]}},
+      {"id": "metal", "it": "Metallo", "en": "Metal", "values": ["brass", "steel", "copper", "gun"], "colors": true,
+       "names": {"brass": ["Ottone", "Brass"], "steel": ["Acciaio", "Steel"], "copper": ["Rame", "Copper"], "gun": ["Canna di fucile", "Gunmetal"]}},
+      {"id": "wall", "it": "Muro", "en": "Wall", "values": ["clay", "sand", "sage", "petrol", "plum", "graphite", "chalk"], "colors": true,
+       "names": {"clay": ["Terracotta", "Clay"], "sand": ["Sabbia", "Sand"], "sage": ["Salvia", "Sage"], "petrol": ["Petrolio", "Petrol"], "plum": ["Prugna", "Plum"], "graphite": ["Grafite", "Graphite"], "chalk": ["Gesso", "Chalk"]}},
+      {"id": "desk", "it": "Ripiano", "en": "Shelf", "values": ["dark", "oak", "black", "white"], "colors": true,
+       "names": {"dark": ["Noce scuro", "Dark walnut"], "oak": ["Rovere", "Oak"], "black": ["Nero", "Black"], "white": ["Chiaro", "Pale"]}},
+      {"id": "wax", "it": "Cera", "en": "Wax", "values": ["ivory", "red", "honey", "sage", "blue"], "colors": true,
+       "names": {"ivory": ["Avorio", "Ivory"], "red": ["Rossa", "Red"], "honey": ["Miele", "Honey"], "sage": ["Salvia", "Sage"], "blue": ["Azzurra", "Blue"]}}
+    ]},
+    {"id": "record", "it": "Disco", "en": "Record", "rows": [
+      {"id": "speed", "it": "Velocità", "en": "Speed", "values": ["33", "45", "slow"],
+       "names": {"33": ["33 giri", "33 rpm"], "45": ["45 giri", "45 rpm"], "slow": ["Lenta", "Slow"]}},
+      {"id": "text", "it": "Titolo del brano", "en": "Song title", "values": ["wall", "corner", "brief", "off"],
+       "names": {"wall": ["Dipinto sul muro", "Painted on the wall"], "corner": ["In basso", "At the bottom"], "brief": ["Solo al cambio", "Only on change"], "off": ["Nascosto", "Hidden"]}},
+      {"id": "film", "it": "Resa", "en": "Finish", "values": ["natural", "film", "soft", "bw"],
+       "names": {"natural": ["Naturale", "Natural"], "film": ["Pellicola", "Film"], "soft": ["Morbida", "Soft"], "bw": ["Bianco e nero", "Black and white"]}}
+    ]},
+    {"id": "screen", "it": "Schermo", "en": "Screen", "rows": [
+      {"id": "oled", "it": "Protezione OLED", "en": "OLED care", "values": ["on", "off"],
+       "names": {"on": ["Attiva", "On"], "off": ["No", "Off"]}},
+      {"id": "brightness", "it": "Luminosità", "en": "Brightness", "range": [2, 10]},
+      {"id": "sleep", "it": "In pausa spegni dopo", "en": "When paused, go dark after", "values": ["2", "10", "30", "never"],
+       "names": {"2": ["2 minuti", "2 minutes"], "10": ["10 minuti", "10 minutes"], "30": ["30 minuti", "30 minutes"], "never": ["Mai", "Never"]}},
+      {"id": "sharp", "it": "Nitidezza", "en": "Sharpness", "values": ["auto", "1080", "720"],
+       "names": {"auto": ["Automatica", "Automatic"], "1080": ["Piena, 1080p", "Full, 1080p"], "720": ["Leggera, 720p", "Light, 720p"]}},
+      {"id": "fps", "it": "Fluidità", "en": "Frame rate", "values": ["30", "60"],
+       "names": {"30": ["30, leggera", "30, light"], "60": ["60", "60"]}},
+      {"id": "lang", "it": "Lingua", "en": "Language", "values": ["it", "en"], "names": {"it": ["Italiano", "Italiano"], "en": ["English", "English"]}}
+    ]}
+  ],
+  "timer": [
+    {"id": "timer", "it": "La candela dura", "en": "The candle lasts", "values": ["10", "15", "25", "45", "60", "90", "120"],
+     "names": {"10": ["10", "10"], "15": ["15", "15"], "25": ["25", "25"], "45": ["45", "45"], "60": ["60", "60"], "90": ["90", "90"], "120": ["120", "120"]}},
+    {"id": "timerEnd", "it": "Alla fine", "en": "At the end", "values": ["bell", "candle", "pause", "dark"],
+     "names": {"bell": ["Suona una campana", "A bell rings"], "candle": ["Si spegne e basta", "It just goes out"], "pause": ["Si ferma la musica", "The music stops"], "dark": ["Musica e schermo spenti", "Music and screen go off"]}},
+    {"id": "timerText", "it": "Tempo rimasto", "en": "Time left", "values": ["last", "on", "off"],
+     "names": {"last": ["Ultimi 5 minuti", "Last 5 minutes"], "on": ["Sempre visibile", "Always shown"], "off": ["Nascosto", "Hidden"]}}
+  ],
+  "defaults": {"preset": "sunset", "view": "room", "tour": "off", "timer": "25", "timerEnd": "bell", "timerText": "last", "candle": 2, "flicker": 5, "spot": 2, "wash": 0, "washColor": "album", "lamp": 0, "window": 9,
+    "windowColor": "sunset", "weather": "clear", "sounds": "on", "weatherVol": 5, "noise": "none", "plinth": "cherry", "metal": "brass", "wall": "sand", "desk": "dark", "wax": "ivory", "speed": "33", "text": "wall", "film": "film",
+    "oled": "on", "brightness": 8, "sleep": "10", "sharp": "auto", "fps": "30", "lang": "it"},
+  "presets": {
+    "sunset": {"candle": 2, "spot": 2, "wash": 0, "washColor": "album", "lamp": 0, "window": 9, "windowColor": "sunset", "weather": "clear", "plinth": "cherry", "metal": "brass", "wall": "sand", "desk": "dark", "wax": "ivory", "film": "film"},
+    "candle": {"candle": 8, "spot": 3, "wash": 2, "washColor": "amber", "lamp": 0, "window": 0, "windowColor": "moon", "weather": "clear", "plinth": "walnut", "metal": "brass", "wall": "clay", "desk": "dark", "wax": "ivory", "film": "film"},
+    "rain": {"candle": 6, "spot": 3, "wash": 0, "washColor": "amber", "lamp": 4, "window": 6, "windowColor": "day", "weather": "rain", "plinth": "walnut", "metal": "brass", "wall": "sage", "desk": "dark", "wax": "ivory", "film": "film"},
+    "club": {"candle": 5, "spot": 6, "wash": 7, "washColor": "red", "lamp": 0, "window": 0, "windowColor": "moon", "weather": "clear", "plinth": "ebony", "metal": "brass", "wall": "plum", "desk": "black", "wax": "red", "film": "film"},
+    "moon": {"candle": 4, "spot": 1, "wash": 0, "washColor": "blue", "lamp": 0, "window": 8, "windowColor": "moon", "weather": "clear", "plinth": "blue", "metal": "steel", "wall": "graphite", "desk": "black", "wax": "ivory", "film": "film"},
+    "snow": {"candle": 6, "spot": 0, "wash": 0, "washColor": "white", "lamp": 4, "window": 6, "windowColor": "day", "weather": "snow", "plinth": "ash", "metal": "steel", "wall": "petrol", "desk": "oak", "wax": "ivory", "film": "soft"},
+    "forest": {"candle": 5, "spot": 0, "wash": 0, "washColor": "green", "lamp": 0, "window": 7, "windowColor": "day", "weather": "wind", "plinth": "green", "metal": "brass", "wall": "sage", "desk": "dark", "wax": "honey", "film": "film"},
+    "lamp": {"candle": 3, "spot": 3, "wash": 2, "washColor": "amber", "lamp": 8, "window": 0, "windowColor": "sunset", "weather": "clear", "plinth": "ash", "metal": "copper", "wall": "clay", "desk": "oak", "wax": "honey", "film": "soft"},
+    "gallery": {"candle": 2, "spot": 9, "wash": 1, "washColor": "white", "lamp": 0, "window": 0, "windowColor": "day", "weather": "clear", "plinth": "ash", "metal": "steel", "wall": "chalk", "desk": "white", "wax": "ivory", "film": "natural"},
+    "album": {"candle": 4, "spot": 5, "wash": 9, "washColor": "album", "lamp": 0, "window": 0, "windowColor": "moon", "weather": "clear", "plinth": "ebony", "metal": "gun", "wall": "graphite", "desk": "black", "wax": "ivory", "film": "film"},
+    "storm": {"candle": 8, "spot": 2, "wash": 0, "washColor": "blue", "lamp": 0, "window": 7, "windowColor": "moon", "weather": "storm", "plinth": "wine", "metal": "copper", "wall": "petrol", "desk": "dark", "wax": "ivory", "film": "film"},
+    "noir": {"candle": 6, "spot": 9, "wash": 0, "washColor": "white", "lamp": 0, "window": 0, "windowColor": "day", "weather": "clear", "plinth": "ebony", "metal": "steel", "wall": "graphite", "desk": "black", "wax": "ivory", "film": "bw"}
+  },
+  "tints": {
+    "plinth": {"walnut": [0.62, 0.30, 0.135], "ebony": [0.085, 0.070, 0.062], "cherry": [0.72, 0.24, 0.10], "ash": [1.05, 0.84, 0.60], "green": [0.075, 0.19, 0.115], "wine": [0.30, 0.040, 0.045], "blue": [0.050, 0.095, 0.21]},
+    "metal": {"brass": [1, 1, 1], "steel": [0.82, 1.16, 2.35], "copper": [1.08, 0.72, 0.95], "gun": [0.24, 0.35, 0.78]},
+    "wall": {"clay": [0.98, 0.62, 0.42], "sand": [1.10, 0.92, 0.70], "sage": [0.56, 0.66, 0.48], "petrol": [0.22, 0.44, 0.48], "plum": [0.50, 0.25, 0.36], "graphite": [0.30, 0.31, 0.34], "chalk": [1.32, 1.28, 1.20]},
+    "desk": {"dark": [0.36, 0.20, 0.115], "oak": [1.00, 0.68, 0.40], "black": [0.075, 0.070, 0.068], "white": [1.65, 1.50, 1.30]},
+    "wax": {"ivory": [1, 1, 1], "red": [0.92, 0.12, 0.07], "honey": [1.0, 0.68, 0.28], "sage": [0.62, 0.86, 0.58], "blue": [0.42, 0.66, 1.0]},
+    "washColor": {"amber": [1.0, 0.42, 0.10], "rose": [1.0, 0.28, 0.36], "red": [1.0, 0.07, 0.04], "violet": [0.46, 0.16, 1.0], "blue": [0.08, 0.26, 1.0], "teal": [0.03, 0.62, 0.62], "green": [0.14, 0.72, 0.20], "white": [0.9, 0.82, 0.70]},
+    "windowColor": {"moon": [0.26, 0.42, 0.82], "dawn": [1.0, 0.56, 0.52], "day": [1.0, 0.94, 0.84], "sunset": [1.0, 0.40, 0.13]}
+  },
+  "film": {"natural": [1.0, 1.0, 1.06, 0.0], "film": [1.05, 1.16, 1.16, 0.006], "soft": [1.25, 0.90, 0.96, 0.0], "bw": [1.1, 1.18, 0.0, 0.006]}
+}
