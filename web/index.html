@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wax</title>
+<style>
+  @font-face { font-family: Archivo; src: url(fonts/Archivo.ttf); font-weight: 100 900; font-stretch: 62% 125%; }
+  :root { --paper: #f3e7d3; --dim: rgb(243 231 211 / .52); --lit: rgb(255 176 92); --u: min(1vw, 1.7778vh); }
+  * { margin: 0; box-sizing: border-box; }
+  html, body { height: 100%; background: #000; color: var(--paper); overflow: hidden; font: 400 calc(var(--u) * 1.5) / 1.3 Archivo, sans-serif; }
+  #stage { position: absolute; inset: 0; margin: auto; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; overflow: hidden; }
+  canvas { width: 100%; height: 100%; display: block; }
+
+  #song { position: absolute; left: 5%; bottom: 7%; max-width: 46%; transition: opacity .8s; text-shadow: 0 0 calc(var(--u) * 1.6) #000a; }
+  #song b { display: block; font-size: calc(var(--u) * 2.9); font-weight: 600; font-stretch: 75%; line-height: 1.05; }
+  #song span { color: rgb(243 231 211 / .78); font-size: calc(var(--u) * 1.55); }
+  #song.off { opacity: 0; }
+
+  #menu { position: absolute; inset: auto 0 0; height: 39%; padding: 0 5% 3.6%; display: grid; grid-template: 1fr auto / 27% 1fr; align-items: center;
+    background: linear-gradient(to top, #000 0%, rgb(0 0 0 / .90) 45%, rgb(0 0 0 / .62) 72%, transparent); transition: opacity .28s, transform .28s; }
+  #menu.off { opacity: 0; transform: translateY(6%); pointer-events: none; }
+  #wheel { position: relative; height: calc(var(--u) * 11.4); overflow: hidden; mask: linear-gradient(transparent, #000 30%, #000 70%, transparent); }
+  #wheel ol { list-style: none; padding: 0; position: absolute; inset: 0; transition: transform .22s cubic-bezier(.2, .8, .3, 1); }
+  #wheel li { height: calc(var(--u) * 3.8); display: flex; align-items: center; color: var(--dim); font-size: calc(var(--u) * 1.6); white-space: nowrap; transition: color .2s; }
+  #wheel li.on { color: var(--paper); font-weight: 600; }
+  #value { position: relative; margin: 0 calc(var(--u) * -2.6); padding: 0 calc(var(--u) * 2.6); touch-action: none; display: flex; align-items: center; gap: calc(var(--u) * 2.2); height: calc(var(--u) * 6); white-space: nowrap; overflow: hidden; }
+  #value .word { color: var(--dim); font-size: calc(var(--u) * 1.9); transition: color .2s; display: flex; align-items: center; gap: calc(var(--u) * .7); }
+  #value .word.on { color: var(--paper); font-size: calc(var(--u) * 2.9); font-weight: 600; font-stretch: 75%; }
+  #value i { width: calc(var(--u) * 1.7); aspect-ratio: 1; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22); }
+  #value .word.on i { width: calc(var(--u) * 2.7); box-shadow: 0 0 0 calc(var(--u) * .16) #000, 0 0 0 calc(var(--u) * .3) var(--paper); margin: 0 calc(var(--u) * .4); }
+  .fader { flex: 1; height: calc(var(--u) * .34); border-radius: 9em; background: rgb(243 231 211 / .20); position: relative; max-width: calc(var(--u) * 44); }
+  .fader u { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--lit); transition: width .16s; box-shadow: 0 0 calc(var(--u) * 1.4) var(--lit); }
+  .level { font-size: calc(var(--u) * 2.9); font-weight: 600; font-stretch: 75%; min-width: 4.5ch; font-variant-numeric: tabular-nums; }
+  #sections { grid-column: 1 / -1; display: flex; gap: calc(var(--u) * 2.4); font-size: calc(var(--u) * 1.35); color: var(--dim); }
+  #sections span { padding-top: calc(var(--u) * .5); border-top: calc(var(--u) * .16) solid transparent; transition: .2s; }
+  #sections span.on { color: var(--paper); border-color: var(--lit); }
+  /* with the mouse: what can be clicked says so, and the fader gets a knob */
+  #stage:not(.mouse) { cursor: none; }
+  #wheel li, #value .word, #sections span, #value .more { cursor: pointer; }
+  #wheel li:hover, #value .word:hover, #sections span:hover, #value .more:hover { color: var(--paper); }
+  #value .word:not(.on):hover i { box-shadow: 0 0 0 calc(var(--u) * .16) var(--paper); }
+  #value.range { cursor: ew-resize; }
+  .fader u::after { content: ''; position: absolute; right: calc(var(--u) * -.75); top: 50%; width: calc(var(--u) * 1.5); aspect-ratio: 1; border-radius: 50%; background: var(--paper); transform: translateY(-50%); opacity: 0; transition: opacity .2s; }
+  #value .more { color: var(--dim); font-size: calc(var(--u) * 2.4); line-height: 1; padding: calc(var(--u) * .8) calc(var(--u) * .5); opacity: 0; transition: opacity .2s, color .2s; }
+  #value .more { position: absolute; right: calc(var(--u) * .3); } #value .more.back { left: calc(var(--u) * .3); right: auto; }
+  #stage.mouse .fader u::after, #stage.mouse #value .more { opacity: 1; }
+  #say { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); color: var(--paper); background: rgb(0 0 0 / .62); border-radius: 9em; padding: .55em 1.3em; opacity: 0; transition: opacity .3s; }
+  #say.on { opacity: 1; }
+  #left { position: absolute; right: 5%; bottom: 7%; color: rgb(243 231 211 / .78); font-size: calc(var(--u) * 1.55); font-variant-numeric: tabular-nums; text-shadow: 0 0 calc(var(--u) * 1.6) #000a; transition: opacity .8s; }
+  #left.off, #stage.mouse #left { opacity: 0; }
+  #tools { position: absolute; right: 5%; bottom: 4.9%; display: flex; gap: .6em; }
+  #link, #full { position: absolute; right: 5%; top: 5%; }
+  #link, #tune, #full, #candle { opacity: 0; transition: opacity .3s; font: inherit; color: var(--paper); background: rgb(0 0 0 / .62); border: 0; border-radius: 9em; padding: .55em 1.2em; cursor: pointer; }
+  #full { right: auto; left: 5%; }
+  #stage.mouse :is(#link, #tune, #full, #candle), :is(#link, #tune, #full, #candle):focus-visible { opacity: 1; }
+  :is(#link, #tune, #full, #candle):hover { background: #000; }
+  :focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+  #clock { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 5%; background: linear-gradient(to right, rgb(0 0 0 / .92), rgb(0 0 0 / .80) 34%, transparent 68%); transition: opacity .35s; }
+  #clock.off { opacity: 0; pointer-events: none; }
+  #clock.right { justify-content: flex-end; background: linear-gradient(to left, rgb(0 0 0 / .92), rgb(0 0 0 / .80) 40%, transparent 74%); }
+  #clock > div { width: calc(var(--u) * 38); }
+  #clock h2 { font-size: calc(var(--u) * 1.9); font-weight: 400; color: rgb(243 231 211 / .78); }
+  #clock .big { display: flex; align-items: baseline; gap: calc(var(--u) * 1.2); line-height: 1; margin: calc(var(--u) * .4) 0 calc(var(--u) * .2) calc(var(--u) * -.5); }
+  #clock b { font-size: calc(var(--u) * 15); font-weight: 600; font-stretch: 75%; line-height: .86; font-variant-numeric: tabular-nums; } #clock small { font-size: calc(var(--u) * 3.2); font-weight: 600; font-stretch: 75%; }
+  #clock .at { font-size: calc(var(--u) * 1.5); color: rgb(243 231 211 / .78); margin-top: calc(var(--u) * 1); }
+  #clock ol { list-style: none; padding: 0; display: flex; gap: calc(var(--u) * 2.2); margin-top: calc(var(--u) * 1.8); font-size: calc(var(--u) * 1.9); color: var(--dim); font-variant-numeric: tabular-nums; min-height: calc(var(--u) * 3); }
+  #clock ol:empty { display: none; }
+  #clock li { padding-bottom: calc(var(--u) * .4); border-bottom: calc(var(--u) * .16) solid transparent; cursor: pointer; transition: color .15s, border-color .15s; } #clock li.on { color: var(--paper); } #clock ol.focus li.on { border-color: var(--lit); }
+  #clock dl { margin-top: calc(var(--u) * 1.6); font-size: calc(var(--u) * 1.6); }
+  #clock dl div { display: flex; gap: calc(var(--u) * 1.6); padding: calc(var(--u) * .55) 0; cursor: pointer; color: var(--dim); } #clock dt { width: calc(var(--u) * 11.5); } #clock dl div.on { color: var(--paper); } #clock dl div.on dd { font-weight: 600; box-shadow: 0 calc(var(--u) * .16) 0 var(--lit); }
+  #clock li:hover, #clock dl div:hover { color: var(--paper); }
+  #clock button { margin-top: calc(var(--u) * 2); font: 600 calc(var(--u) * 1.6)/1 Archivo; color: #17100b; background: var(--paper); border: 0; border-radius: 9em; padding: .8em 1.5em; cursor: pointer; }
+  #ask { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 3.4); background: rgb(0 0 0 / .6); transition: opacity .5s; }
+  #ask.off { opacity: 0; pointer-events: none; }
+  #ask div { display: flex; gap: calc(var(--u) * 7); }
+  #ask button { font: 600 calc(var(--u) * 6.4)/1 Archivo; font-stretch: 75%; color: var(--dim); background: none; border: 0; border-bottom: calc(var(--u) * .22) solid transparent; padding: 0 0 calc(var(--u) * 1.1); cursor: pointer; transition: color .2s, border-color .2s; }
+  #ask button[aria-pressed=true] { color: var(--paper); border-color: var(--lit); }
+  #ask p { font-size: calc(var(--u) * 1.5); color: rgb(243 231 211 / .78); }
+  #stage:has(#clock:not(.off)) #say { display: none; }
+  #stage:has(#ask:not(.off)) :is(#link, #tools, #full, #say) { display: none; }
+  dialog { margin: auto; width: min(30rem, 92vw); background: #17100b; color: var(--paper); border: 0; border-radius: 14px; padding: 1.7rem; font-size: 1rem; line-height: 1.5; }
+  dialog::backdrop { background: rgb(0 0 0 / .6); }
+  dialog h2 { font-size: 1.6rem; font-weight: 600; font-stretch: 75%; line-height: 1.1; margin-bottom: .7rem; }
+  dialog p { margin-bottom: .9rem; } dialog code { user-select: all; background: #000; border-radius: 5px; padding: .1em .4em; font-size: .92em; } dialog a { color: inherit; }
+  dialog label { display: block; margin-bottom: .3rem; } dialog input { width: 100%; font: inherit; color: inherit; background: #000; border: 1px solid rgb(243 231 211 / .35); border-radius: 7px; padding: .55em .7em; }
+  dialog output { display: block; min-height: 1.5em; margin: .5rem 0; color: #ffb08a; } dialog menu { display: flex; justify-content: flex-end; gap: .6rem; padding: 0; }
+  dialog button { font: inherit; color: var(--paper); background: none; border: 0; border-radius: 9em; padding: .5em 1.1em; cursor: pointer; } dialog button.go { background: var(--paper); color: #17100b; font-weight: 600; }
+  #stage > :not(canvas) { transition: opacity .8s; } #stage.dark > :not(canvas) { opacity: 0; }
+  #err { position: absolute; inset: 40% 10%; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div id="song" class="off"><b></b><span></span></div>
+  <div id="menu" class="off">
+    <div id="wheel"><ol></ol></div>
+    <div id="value" role="status" aria-live="polite"></div>
+    <div id="sections"></div>
+  </div>
+  <div id="say" role="status"></div>
+  <div id="clock" class="off" inert>
+    <div><h2></h2><p class="big"><b></b><small></small></p><p class="at"></p><ol></ol><dl></dl><button></button></div>
+  </div>
+  <div id="tools"><button id="candle" aria-controls="clock"></button><button id="tune" aria-controls="menu"></button></div>
+  <button id="link"></button>
+  <button id="full"></button>
+  <div id="left" class="off"></div>
+  <div id="ask" class="off" role="group" aria-label="Lingua, Language" inert><div><button value="it" lang="it">Italiano</button><button value="en" lang="en">English</button></div><p></p></div>
+  <div id="err"></div>
+</div>
+<dialog id="login">
+  <form>
+    <h2 data-en="Connect Spotify">Collega Spotify</h2>
+    <p data-en="You need the Client ID of a Spotify app of your own: it is free. You find it in the <a href='https://developer.spotify.com/dashboard' target='_blank' rel='noopener'>Spotify dashboard</a>.">Serve il Client ID di una tua app Spotify: è gratuita. Lo trovi nella <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">dashboard di Spotify</a>.</p>
+    <p data-en="The app's Redirect URIs must include <code>http://127.0.0.1:8888/callback</code>">Tra i Redirect URI dell'app deve esserci <code>http://127.0.0.1:8888/callback</code></p>
+    <label for="client">Client ID</label>
+    <input id="client" autocomplete="off" spellcheck="false" maxlength="40" required>
+    <output></output>
+    <menu><button type="button" value="no" data-en="Cancel">Annulla</button><button class="go" data-en="Continue on Spotify">Continua su Spotify</button></menu>
+  </form>
+</dialog>
+<script type="module">
+import { Engine, coverColour } from './engine.js';
+import { Spotify } from './spotify.js';
+import { Sounds } from './sounds.js';
+const $ = s => document.querySelector(s), q = new URLSearchParams(location.search), system = navigator.language.toLowerCase().startsWith('it') ? 'it' : 'en';
+let lang = 0;                                                                          // 0 Italian, 1 English
+const opt = await (await fetch('options.json')).json(), canvas = $('#c');
+canvas.width = 1920; canvas.height = 1080;
+await document.fonts.load('600 80px Archivo');
+
+// ---------- a few invented records, to look at the room without an account ----------
+const art = [
+  c => { c.fillStyle = '#0e5e5a'; c.fillRect(0, 0, 640, 640); const p = ['#f0c84b', '#e8683a', '#efe6d2', '#123']; for (let i = 0; i < 26; i++) { c.fillStyle = p[i % 4]; c.save(); c.translate(320, 320); c.rotate(i * 2.4); c.fillRect(20 + i * 9, -26, 60, 52 - i); c.restore(); } },
+  c => { const g = c.createLinearGradient(0, 0, 0, 640); g.addColorStop(0, '#0d1b3e'); g.addColorStop(.55, '#d8452e'); g.addColorStop(1, '#f6b13d'); c.fillStyle = g; c.fillRect(0, 0, 640, 640); c.fillStyle = '#fbe7c0'; c.beginPath(); c.arc(320, 350, 120, 0, 7); c.fill(); c.fillStyle = '#0d1b3e'; for (let i = 0; i < 9; i++) c.fillRect(0, 372 + i * 30, 640, 4 + i * 2.4); },
+  c => { c.fillStyle = '#ece3d6'; c.fillRect(0, 0, 640, 640); c.fillStyle = '#7a1f6d'; c.beginPath(); c.arc(240, 260, 190, 0, 7); c.fill(); c.globalCompositeOperation = 'multiply'; c.fillStyle = '#e23d6b'; c.beginPath(); c.arc(390, 380, 190, 0, 7); c.fill(); c.globalCompositeOperation = 'source-over'; },
+  c => { c.fillStyle = '#10131a'; c.fillRect(0, 0, 640, 640); c.strokeStyle = '#4f7bff'; c.lineWidth = 5; for (let i = 0; i < 24; i++) { c.beginPath(); for (let x = 0; x <= 640; x += 8) { const d = Math.exp(-(((x - 320) / 130) ** 2)); c.lineTo(x, 120 + i * 18 - d * (60 + 50 * Math.sin(i * 1.7 + x * .02))); } c.stroke(); } }
+].map(f => { const k = document.createElement('canvas'); k.width = k.height = 640; f(k.getContext('2d')); return k; });
+const songs = [['Tre stanze in agosto', 'Lena Vasari Quartet', 0], ['Sale di mezzanotte', 'Orsa Minore', 1], ['Carta velina', 'I Notturni', 2], ['Onda lunga', 'Marea Statica', 3]];
+const sides = [[0, .21], [.21, .39], [.39, .62], [.62, .80], [.80, 1]];
+
+// the program for the PC can live next to the clock instead of on the taskbar
+if (window.__TAURI__) {
+  opt.defaults.tray = 'off';
+  const screen = opt.sections.find(s => s.id === 'screen').rows;
+  screen.splice(screen.findIndex(r => r.id === 'lang'), 0, { id: 'tray', it: 'Dove sta Wax', en: 'Where Wax lives', values: ['off', 'on'], names: { off: ['Nella barra delle applicazioni', 'On the taskbar'], on: ["Solo icona vicino all'orologio", 'Only an icon by the clock'] } });
+}
+const app = window.app = { now: { title: '', artist: '' }, live: null, engine: new Engine(canvas, opt, 'plates/'), song: 0, len: 214, pos: 40, playing: true, open: false, row: 0 };
+const E = app.engine;
+const rows = opt.sections.flatMap(s => s.rows.map(r => ({ ...r, section: s.id })));
+const save = () => { try { localStorage.setItem('wax', JSON.stringify(E.cfg)); } catch {} };
+let spoken = q.has('clean') || q.has('lang');                                          // whether somebody has chosen the language: the first time the page asks
+E.cfg.lang = q.has('clean') ? 'it' : system;
+if (!q.has('clean')) try { const c = JSON.parse(localStorage.getItem('wax') || '{}'); if (localStorage.getItem('wax-lang')) spoken = true; else delete c.lang; Object.assign(E.cfg, c); } catch {}
+const set = app.set = (id, val) => {
+  E.cfg[id] = val;
+  if (id === 'preset') Object.assign(E.cfg, opt.presets[val] || app.mine);            // the last mood of one's own comes back
+  else if (opt.presets.candle[id] !== undefined) { E.cfg.preset = 'custom'; app.mine = Object.fromEntries(Object.keys(opt.presets.candle).map(k => [k, E.cfg[k]])); if (!q.has('clean')) try { localStorage.setItem('wax-mine', JSON.stringify(app.mine)); } catch {} }
+  if ((id === 'candle' || id === 'preset') && E.out) newCandle();          // whoever touches the light wants a candle
+  if (id === 'sharp') { fit(); if ((val === '720') !== E.small) E.setView(E.cfg.view); }
+  if (id === 'lang') speak();
+  if (id === 'tray' || id === 'lang') tray(id === 'tray');
+  if (id === 'view') { E.setView(val); app.viewAt = performance.now(); }
+  if (id === 'tour') app.viewAt = performance.now();
+  if (id === 'noise' || id === 'weatherVol') E.cfg.sounds = 'on';                     // whoever touches them wants to hear them
+  E.dirty = true; sounds.apply(E.cfg); if (!q.has('clean')) save(); draw(); songText();
+};
+try { app.mine = JSON.parse(localStorage.getItem('wax-mine')); } catch {}
+if (!opt.timer[0].values.includes(E.cfg.timer)) E.cfg.timer = '25';
+const sounds = app.sounds = new Sounds(); E.onLightning = (delay, power) => sounds.thunder(delay, power);
+let told; const say = t => { $('#say').textContent = t; $('#say').classList.add('on'); clearTimeout(told); told = setTimeout(() => $('#say').classList.remove('on'), 2500 + 40 * t.length); };
+for (const [k, v] of q) if (k in opt.defaults) { const val = typeof opt.defaults[k] === 'number' ? +v : v; E.cfg[k] = val; if (k === 'preset' && opt.presets[v]) Object.assign(E.cfg, opt.presets[v]); }
+
+// ---------- language ----------
+const italian = new Map([...document.querySelectorAll('[data-en]')].map(e => [e, e.innerHTML]));
+function speak() {
+  lang = E.cfg.lang === 'en' ? 1 : 0; document.documentElement.lang = E.cfg.lang; $('#wheel ol').replaceChildren();
+  for (const [e, it] of italian) e.innerHTML = lang ? e.dataset.en : it;
+  if (app.ready) { fullText(); link(); draw(); drawClock(); }
+}
+/** The first time: which language. */
+app.ask = false;
+function ask(on, choice = E.cfg.lang) {
+  app.ask = on; $('#ask').classList.toggle('off', !on); $('#ask').inert = !on; if (!on) return;
+  for (const b of $('#ask').querySelectorAll('button')) b.setAttribute('aria-pressed', b.value === choice);
+  $('#ask p').textContent = { it: 'Frecce per scegliere, Invio per confermare. Oppure un clic.', en: 'Arrows to choose, Enter to confirm. Or click one.' }[choice];
+}
+const answer = v => { ask(false); try { localStorage.setItem('wax-lang', v); } catch {} set('lang', v); $('#ask').querySelector(':focus')?.blur(); setTimeout(() => say(['Freccia giù: personalizza. Freccia su: timer. Invio: pausa. Oppure muovi il mouse', 'Down arrow: customise. Up arrow: timer. Enter: pause. Or move the mouse'][lang]), 900); };
+for (const b of document.querySelectorAll('#ask button')) { b.onclick = () => answer(b.value); b.onpointerenter = b.onfocus = () => { if (app.ask) ask(true, b.value); }; }
+
+// ---------- timer: the candle is the clock ----------
+app.timer = null;                                                                      // from, ms, done
+const running = () => !!app.timer && !app.timer.done;
+function light(min) {
+  app.timer = { from: Date.now(), ms: min * 60_000 }; app.night = false; if (E.out && E.burn === null) E.out = false; E.setBurn(0);
+  if (E.cfg.candle === 0) set('candle', 7);
+}
+function newCandle() { app.timer = null; app.night = false; E.setBurn(null); }
+const until = ms => new Date(Date.now() + ms).toLocaleTimeString(lang ? 'en' : 'it', { hour: 'numeric', minute: '2-digit' });
+const minutes = ms => ms > 60_000 ? `${Math.ceil(ms / 60_000)} min` : `${Math.max(0, Math.ceil(ms / 1000))} s`;
+function tickTimer() {
+  const t = app.timer, left = t ? t.from + t.ms - Date.now() : 0;
+  if (t && !t.done && left <= 0) {
+    t.done = true; E.out = true; const end = E.cfg.timerEnd;
+    if (end === 'bell') sounds.bell(); if (end === 'pause' || end === 'dark') pause(); app.night = end === 'dark';
+    if (!app.night) say(['Tempo scaduto: la candela si è spenta', 'Time is up: the candle has gone out'][lang]);
+  }
+  if (app.clock) drawClock();
+  const show = t && !t.done && !app.open && !app.clock && (E.cfg.timerText === 'on' || (E.cfg.timerText === 'last' && left < 300_000) || Date.now() < (app.leftUntil || 0));
+  $('#left').classList.toggle('off', !show); if (show) $('#left').textContent = minutes(left);
+}
+
+// ---------- title: painted on the wall or in the corner ----------
+function songText() {
+  const { title: t, artist: a } = app.now, wall = E.cfg.text === 'wall' && E.cfg.view === 'room';
+  $('#song b').textContent = t; $('#song span').textContent = a;
+  $('#song').classList.toggle('off', wall || E.cfg.text === 'off' || app.open || app.clock || (E.cfg.text === 'brief' && performance.now() > (app.briefUntil || 0)));
+  const k = document.createElement('canvas'); k.width = 1024; k.height = 384; const c = k.getContext('2d');
+  c.fillStyle = '#000'; c.fillRect(0, 0, 1024, 384); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  let size = 150, lines; const fit = (s, w) => { c.font = `600 ${s}px Archivo`; c.fontStretch = 'extra-condensed'; return c.measureText(w).width <= 990; };
+  for (; size > 60; size -= 6) {
+    const words = t.split(' '); lines = ['']; for (const w of words) { const n = (lines.at(-1) + ' ' + w).trim(); if (fit(size, n) || !lines.at(-1)) lines[lines.length - 1] = n; else lines.push(w); }
+    if (lines.length <= (size > 104 ? 1 : 2) && lines.every(l => fit(size, l))) break;
+  }
+  const h = lines.length * size * .92 + 74; let y = (384 - h) / 2 + size * .80; fit(size, '');
+  for (const l of lines) { c.fillText(l, 512, y); y += size * .92; }
+  c.font = '400 46px Archivo'; c.fontStretch = 'normal'; c.globalAlpha = .82; c.fillText(a, 512, y - size * .80 + 66, 980);
+  E.setText(k);
+}
+/** A song from Spotify: undefined when the account is gone, null when nothing plays. */
+function live(s) {
+  if (s === undefined) { app.live = null; link(); play(0); return; }
+  const before = app.live; app.live = s || { id: undefined, playing: false, pos: 0, dur: 1, at: 0 };
+  if (!s) { if (!before || before.id !== undefined) { E.setTrack({ id: undefined, playing: false, frac: 0, bands: null, index: 0 }); app.now = { title: '', artist: '' }; songText(); } return; }
+  if (s.cover) { const col = coverColour(s.cover); E.setCover(s.cover, col); $('#stage').style.setProperty('--lit', accent(col)); }
+  E.setTrack({ id: s.id, playing: s.playing, bands: s.bands, index: s.index });
+  if (before?.id !== s.id) { app.now = { title: s.title, artist: s.artist }; app.briefUntil = performance.now() + 7000; songText(); setTimeout(songText, 7100); if (E.cfg.tour === 'song' && before) nextView(); }
+}
+app.onSong = live;
+let started = false; app.viewAt = performance.now();
+const views = rows.find(r => r.id === 'view').values;
+const nextView = () => set('view', views[(views.indexOf(E.cfg.view) + 1) % views.length]);
+setInterval(() => { if (E.cfg.tour === '10' && !app.open && performance.now() - app.viewAt > 600_000) nextView(); }, 1000);
+async function play(i) {
+  app.now = { title: songs[(i + songs.length) % songs.length][0], artist: songs[(i + songs.length) % songs.length][1] };
+  app.song = (i + songs.length) % songs.length; app.pos = 0; const im = art[songs[app.song][2]], col = coverColour(im);
+  E.setCover(im, col); E.setTrack({ id: app.song, playing: app.playing, frac: 0, bands: sides, index: app.song });
+  $('#stage').style.setProperty('--lit', accent(col)); app.briefUntil = performance.now() + 7000; songText(); setTimeout(songText, 7100);
+  if (E.cfg.tour === 'song' && started) nextView();
+  started = true;
+}
+const accent = c => { const m = Math.max(...c), v = c.map(x => Math.round(255 * Math.pow(Math.max(x / m, .22), 1 / 2.2))); return `rgb(${v})`; };
+app.play = play;
+
+/** Stops the music, wherever it plays. */
+function pause() {
+  if (app.live) { const l = app.live; if (!l.playing) return; l.pos += performance.now() - l.at; l.at = performance.now(); l.playing = false; api.pause(); } else app.playing = false;
+  E.setTrack({ playing: false });
+}
+
+// ---------- menu ----------
+const css = (id, v) => { const c = v === 'album' ? E.albumColor : opt.tints[id][v], k = id === 'metal' ? [.83, .58, .27] : id === 'washColor' ? [1, 1, 1] : [.62, .62, .62]; const m = c.map((x, i) => x * k[i]), t = Math.max(1, ...m); return `rgb(${m.map(x => Math.round(255 * Math.pow(x / t, 1 / 2.2)))})`; };
+function draw() {
+  const r = rows[app.row]; $('#menu').classList.toggle('off', !app.open);
+  $('#tune').textContent = (app.open ? ['Chiudi', 'Close'] : ['Personalizza', 'Customise'])[lang]; $('#tune').setAttribute('aria-expanded', app.open); $('#candle').textContent = 'Timer'; if (!app.open) return;
+  const ol = $('#wheel ol'); if (!ol.children.length) for (const x of rows) { const li = document.createElement('li'); li.textContent = x[lang ? 'en' : 'it']; ol.append(li); }
+  [...ol.children].forEach((li, i) => li.classList.toggle('on', i === app.row)); ol.style.transform = `translateY(calc(var(--u) * ${(1 - app.row) * 3.8}))`;
+  const v = $('#value'), cur = E.cfg[r.id]; v.replaceChildren(); v.classList.toggle('range', !!r.range);
+  if (r.range) {
+    const f = document.createElement('div'); f.className = 'fader'; const u = document.createElement('u'); u.style.width = 100 * (cur - r.range[0]) / (r.range[1] - r.range[0]) + '%'; f.append(u);
+    const n = document.createElement('div'); n.className = 'level'; n.textContent = cur === 0 ? (r.zero || ['Spenta', 'Off'])[lang] : cur; v.append(f, n);
+  } else {
+    // the chosen value first after its neighbours: at most five, centred on it
+    const at = r.values.indexOf(String(cur)), from = Math.max(0, Math.min(at - 2, r.values.length - 5));
+    r.values.slice(from, from + 5).forEach(x => { const w = document.createElement('div'); w.className = 'word' + (x === String(cur) ? ' on' : ''); w.dataset.v = x; if (r.colors) w.title = r.names[x][lang]; if (r.colors) { const i = document.createElement('i'); i.style.background = css(r.id, x); w.append(i); }
+      if (!r.colors || x === String(cur)) w.append(r.names[x][lang]); v.append(w); });
+    const more = (sign, by) => { const m = document.createElement('div'); m.className = 'more' + (by < 0 ? ' back' : ''); m.dataset.by = by; m.textContent = sign; v.append(m); };
+    if (from > 0) more('‹', -1); if (from + 5 < r.values.length) more('›', 1);          // there are others on this side
+  }
+  $('#sections').replaceChildren(...opt.sections.map(s => { const e = document.createElement('span'); e.textContent = s[lang ? 'en' : 'it']; e.className = s.id === r.section ? 'on' : ''; return e; }));
+}
+// ---------- the timer's own screen: a big number beside the candle ----------
+app.clock = false; app.clockRow = 0;
+function clock(open) {
+  app.clock = open; if (open) { app.open = false; app.clockRow = running() ? 1 : 0; draw(); } drawClock(); songText();
+}
+function drawClock() {
+  const c = $('#clock'), on = running(); c.classList.toggle('off', !app.clock); c.inert = !app.clock; c.classList.toggle('right', E.cfg.view === 'top'); if (!app.clock) return;
+  const left = on ? app.timer.from + app.timer.ms - Date.now() : E.cfg.timer * 60_000, sec = left <= 60_000, n = Math.max(0, Math.ceil(left / (sec ? 1000 : 60_000)));
+  $('#clock h2').textContent = on ? ['Mancano', 'Time left'][lang] : opt.timer[0][lang ? 'en' : 'it'];
+  $('#clock b').textContent = n; $('#clock small').textContent = sec ? (n === 1 ? ['secondo', 'second'] : ['secondi', 'seconds'])[lang] : ['minuti', 'minutes'][lang];
+  $('#clock .at').textContent = [`Si spegne alle ${until(left)}`, `It goes out at ${until(left)}`][lang];
+  $('#clock ol').replaceChildren(...(on ? [] : opt.timer[0].values.map(v => { const e = document.createElement('li'); e.textContent = v; e.dataset.v = v; e.className = v === E.cfg.timer ? 'on' : ''; return e; })));
+  $('#clock ol').classList.toggle('focus', app.clockRow === 0);
+  $('#clock dl').replaceChildren(...opt.timer.slice(1).map((r, i) => { const d = document.createElement('div'), t = document.createElement('dt'), v = document.createElement('dd'); d.dataset.row = i + 1; d.className = app.clockRow === i + 1 ? 'on' : '';
+    t.textContent = r[lang ? 'en' : 'it']; v.textContent = r.names[E.cfg[r.id]][lang]; d.append(t, v); return d; }));
+  $('#clock button').textContent = (on ? ['Spegni il timer', 'Stop the timer'] : ['Accendi la candela', 'Light the candle'])[lang];
+}
+const strike = () => { if (running()) { newCandle(); app.clockRow = 0; drawClock(); } else { light(+E.cfg.timer); clock(false); app.leftUntil = Date.now() + 9000; say([`La candela si spegne alle ${until(app.timer.ms)}`, `The candle goes out at ${until(app.timer.ms)}`][lang]); } };
+function clockKey(k) {
+  const first = running() ? 1 : 0, r = opt.timer[app.clockRow];
+  if (k === 'ArrowDown') app.clockRow = Math.min(2, app.clockRow + 1); else if (k === 'ArrowUp') app.clockRow = Math.max(first, app.clockRow - 1);
+  else if (k === 'ArrowLeft' || k === 'ArrowRight') { const n = r.values.length, d = k === 'ArrowRight' ? 1 : -1, i = r.values.indexOf(E.cfg[r.id]) + d; set(r.id, r.values[app.clockRow ? (i + n) % n : Math.max(0, Math.min(n - 1, i))]); }
+  else if (k === 'Enter' || k === ' ') return strike(); else if (k === 'Escape' || k === 'Backspace' || k === 't') return clock(false);
+  drawClock();
+}
+$('#clock button').onclick = () => { strike(); $('#clock button').blur(); };
+$('#clock ol').onclick = e => { const v = e.target.closest('li')?.dataset.v; if (v) { app.clockRow = 0; set('timer', v); } };
+$('#clock dl').onclick = e => { const d = e.target.closest('div'); if (d) { app.clockRow = +d.dataset.row; clockKey('ArrowRight'); } };
+
+app.key = k => {
+  if (app.ask) {
+    const now = $('#ask [aria-pressed=true]').value;
+    if (/^Arrow/.test(k)) ask(true, now === 'it' ? 'en' : 'it'); else if (k === 'Enter' || k === ' ') answer(now);
+    return;
+  }
+  if (app.clock) return clockKey(k);
+  if (!app.open) {
+    if (k === 'hold') {
+      if (E.cfg.weather === 'clear' && E.cfg.noise === 'none') return say(['Nessun suono scelto. Giù, poi Meteo', 'No sound chosen. Down, then Weather'][lang]);
+      set('sounds', E.cfg.sounds === 'on' ? 'off' : 'on'); return say((E.cfg.sounds === 'on' ? ['Suoni del meteo accesi', 'Weather sounds on'] : ['Suoni del meteo spenti', 'Weather sounds off'])[lang]);
+    }
+    if (app.live && k === 'ArrowRight') api.next(); else if (app.live && k === 'ArrowLeft') api.previous();
+    else if (app.live && (k === 'Enter' || k === ' ')) { const l = app.live; if (l.playing) l.pos += performance.now() - l.at; l.at = performance.now(); l.playing = !l.playing; E.setTrack({ playing: l.playing }); l.playing ? api.play() : api.pause(); }
+    else if (k === 'ArrowRight') play(app.song + 1); else if (k === 'ArrowLeft') play(app.song - 1);
+    else if (k === 'Enter' || k === ' ') { app.playing = !app.playing; E.setTrack({ playing: app.playing }); }
+    else if (k === 'ArrowUp' || k === 't') return clock(true);
+    else if (k === 'ArrowDown' || k === 'm') { app.open = true; draw(); songText(); }
+    if (E.out && (app.live || app).playing && (k === 'Enter' || k === ' ')) newCandle();               // music again: a new candle
+    return;
+  }
+  const r = rows[app.row];
+  if (k === 'ArrowDown') app.row = (app.row + 1) % rows.length; else if (k === 'ArrowUp') app.row = (app.row + rows.length - 1) % rows.length;
+  else if (k === 'Enter') { const s = opt.sections.findIndex(x => x.id === r.section), n = opt.sections[(s + 1) % opt.sections.length].id; app.row = rows.findIndex(x => x.section === n); }
+  else if (k === 'Escape' || k === 'Backspace' || k === 'm') { app.open = false; songText(); }
+  else if (k === 'ArrowLeft' || k === 'ArrowRight') {
+    const d = k === 'ArrowRight' ? 1 : -1, cur = E.cfg[r.id];
+    if (r.range) set(r.id, Math.min(r.range[1], Math.max(r.range[0], cur + d))); else { const i = r.values.indexOf(String(cur)); set(r.id, r.values[(i + d + r.values.length) % r.values.length]); }
+  }
+  draw();
+};
+addEventListener('keydown', e => { const slept = touch(); if (/^F11$|^f$/i.test(e.key) && !$('#login').open && !e.ctrlKey) { e.preventDefault(); if (!e.repeat) full(); return; } if (slept) { e.preventDefault(); return; } if ($('#login').open || (e.target.tagName === 'BUTTON' && !app.ask && /^Enter$|^ $/.test(e.key))) return; if (/^Arrow|Enter|Escape|Backspace|^[mt]$|^ $/.test(e.key)) {
+  if (e.key === 'Escape' && !app.open && !app.clock && app.full) { full(); return; }
+  e.preventDefault(); sounds.wake(); $('#stage').classList.remove('mouse');
+  if (app.open || app.ask || app.clock || !/^Enter$|^ $/.test(e.key)) app.key(e.key);
+  else if (!e.repeat) { clearTimeout(held); held = setTimeout(() => { held = 0; app.key('hold'); }, 550); }          // as on the remote: pause on release, sounds when held
+} });
+let held = 0; addEventListener('keyup', e => { if (held && /^Enter$|^ $/.test(e.key)) { clearTimeout(held); held = 0; app.key(e.key); } });
+addEventListener('pointerdown', () => { touch(); sounds.wake(); });
+
+// ---------- the screen: full, dimmed when nobody touches it, dark when the music has been still for long ----------
+let touchedAt = performance.now(), stillAt = 0;
+/** Somebody is here. True when it was dark: the first key only wakes it. */
+function touch() { const was = E.dimTo === 0; touchedAt = performance.now(); if (app.night) { app.night = false; if (E.out) newCandle(); } E.dimTo = 1; return was; }
+setInterval(() => {
+  tickTimer(); const now = performance.now(), playing = app.live ? app.live.playing : app.playing, s = E.cfg.sleep;
+  if (playing) { if (stillAt) touchedAt = now; stillAt = 0; } else stillAt ||= now;
+  if (q.has('clean')) return;
+  const dark = app.night || (stillAt && s !== 'never' && now - Math.max(stillAt, touchedAt) > s * 60_000);
+  E.dimTo = dark ? 0 : E.cfg.oled === 'on' && now - touchedAt > 180_000 ? 0.86 : 1; $('#stage').classList.toggle('dark', !!dark); awakeScreen(!dark && playing);
+}, 1000);
+/** As many pixels as the window shows, no more: a small window costs little. */
+function fit() {
+  const s = E.cfg.sharp, w = q.has('w') ? +q.get('w') : q.has('clean') || s === '1080' ? 1920 : s === '720' ? 1280 : Math.min(1920, Math.max(640, Math.round($('#stage').clientWidth * devicePixelRatio / 16) * 16));
+  if (canvas.width !== w) { canvas.width = w; canvas.height = w * 9 / 16; }
+}
+let fitting; addEventListener('resize', () => { clearTimeout(fitting); fitting = setTimeout(fit, 150); }); fit();
+let lock; async function awakeScreen(on) {
+  on = on && app.full && document.visibilityState === 'visible';
+  if (on && !lock && navigator.wakeLock) { lock = {}; try { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } catch { lock = null; } } else if (!on && lock?.release) lock.release();
+}
+const nativeWindow = window.__TAURI__?.window.getCurrentWindow();
+// minimised, the program draws nothing; music, sounds and timer go on
+const setAway = away => { if (away === !!app.away) return; app.away = away; if (app.api) { app.api.away = away; if (!away) app.api.poke?.(); } };
+let asked = 0; nativeWindow?.onResized(async () => { const n = ++asked, away = await nativeWindow.isMinimized() || !await nativeWindow.isVisible(); if (n === asked) setAway(away); });
+/** Next to the clock: closing or minimising hides the window, a click on the record brings it back. */
+function tray(tell) {
+  if (!nativeWindow) return; const on = E.cfg.tray === 'on';
+  window.__TAURI__.core.invoke('tray', { on, words: [['Apri Wax', 'Pausa o riprendi', 'Esci'], ['Open Wax', 'Pause or resume', 'Quit']][lang] }).catch(e => console.error(e));
+  if (tell && on) say(["Wax ora è un disco vicino all'orologio, a volte dietro la freccetta. Se chiudi la finestra resta lì: clic per riaprirla, tasto destro per uscire.", 'Wax is now a record by the clock, sometimes behind the little arrow. Close the window and it stays there: click to bring it back, right click to quit.'][lang]);
+}
+if (nativeWindow) {
+  window.__TAURI__.event.listen('away', e => { asked++; setAway(e.payload); });
+  window.__TAURI__.event.listen('pause', () => { if (!app.ask) { const { open, clock } = app; app.open = app.clock = false; app.key('Enter'); app.open = open; app.clock = clock; } });
+  if (E.cfg.tray === 'on') tray();
+}
+async function full() {
+  if (nativeWindow) { app.full = !app.full; await nativeWindow.setFullscreen(app.full); } else if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+  fullText();
+}
+const fullText = () => { if (!nativeWindow) app.full = !!document.fullscreenElement; $('#full').textContent = (app.full ? ['Riduci', 'Exit full screen'] : ['Schermo intero', 'Full screen'])[lang]; };
+document.addEventListener('fullscreenchange', fullText); fullText(); $('#full').onclick = () => { full(); $('#full').blur(); }; canvas.ondblclick = full;
+
+// ---------- mouse, for the PC ----------
+let idle, mx, my;
+const awake = () => { touch(); $('#stage').classList.add('mouse'); clearTimeout(idle); idle = setTimeout(() => { if (!app.open && !app.clock) $('#stage').classList.remove('mouse'); }, 2500); };
+addEventListener('mousemove', e => { if (e.clientX === mx && e.clientY === my) return; mx = e.clientX; my = e.clientY; awake(); });       // browsers also send moves that did not happen
+const show = open => { if (open && app.clock) clock(false); app.open = open; draw(); songText(); awake(); };
+const go = i => { app.row = Math.max(0, Math.min(rows.length - 1, i)); draw(); };
+$('#tune').onclick = () => { show(!app.open); $('#tune').blur(); };                       // the keys go back to the menu
+canvas.onclick = () => { if (app.open) show(false); if (app.clock) clock(false); };
+$('#clock').onclick = e => { if (e.target === e.currentTarget) clock(false); };
+$('#candle').onclick = () => { clock(!app.clock); $('#candle').blur(); };
+const hit = (e, s) => e.target.closest(s) || document.elementFromPoint(e.clientX, e.clientY)?.closest(s);      // a second click without moving still aims at what the first one replaced
+$('#wheel').onclick = e => { const li = e.target.closest('li'); if (li) go([...li.parentNode.children].indexOf(li)); };
+$('#sections').onclick = e => { const i = [...$('#sections').children].indexOf(hit(e, 'span')); if (i >= 0) go(rows.findIndex(x => x.section === opt.sections[i].id)); };
+$('#value').onclick = e => {
+  const w = hit(e, '.word'), m = hit(e, '.more');
+  if (w) set(rows[app.row].id, w.dataset.v); else if (m) app.key(m.dataset.by < 0 ? 'ArrowLeft' : 'ArrowRight');
+};
+const slide = e => {
+  const r = rows[app.row], b = $('.fader').getBoundingClientRect(), [lo, hi] = r.range, n = Math.round(lo + (hi - lo) * Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)));
+  if (n !== E.cfg[r.id]) set(r.id, n);
+};
+let sliding = false;
+$('#value').onpointerdown = e => { if (e.button || !rows[app.row].range || e.target.closest('.level')) return; sliding = true; $('#value').setPointerCapture(e.pointerId); slide(e); };
+$('#value').onpointermove = e => { if (sliding) slide(e); };
+$('#value').onpointerup = $('#value').onpointercancel = () => { sliding = false; };
+// Wheel: on the value it changes it, anywhere else in the menu it moves through the list. One notch, one step; a touchpad adds up to one.
+let rolled = 0, rolledAt = 0, steppedAt = 0;
+$('#menu').addEventListener('wheel', e => {
+  if (e.ctrlKey || sliding) return; e.preventDefault();
+  const side = Math.abs(e.deltaX) > Math.abs(e.deltaY), d = (side ? e.deltaX : e.deltaY) * (e.deltaMode ? 33 : 1), now = performance.now();
+  if (now - rolledAt > 200 || d * rolled < 0) rolled = 0; rolledAt = now; rolled += d;
+  if (Math.abs(rolled) < 50 || now - steppedAt < 45) return;
+  const on = rolled > 0; rolled = 0; steppedAt = now;
+  if (!e.target.closest('#value')) go(app.row + (on ? 1 : -1));
+  else app.key(on === (side || !rows[app.row].range) ? 'ArrowRight' : 'ArrowLeft');       // up is more, down is the next one
+}, { passive: false });
+draw();
+
+// ---------- Spotify ----------
+const api = app.api = new Spotify();
+function link() { $('#link').textContent = (api.connected ? ['Scollega Spotify', 'Disconnect Spotify'] : ['Collega Spotify', 'Connect Spotify'])[lang]; }
+$('#link').onclick = () => { if (api.connected) { api.keep(null); api.poke?.(); link(); } else { $('#login output').textContent = ''; $('#login').showModal(); } };
+$('#login [value=no]').onclick = () => $('#login').close();
+$('#login').addEventListener('close', () => document.activeElement?.blur());
+$('#login form').onsubmit = async e => { e.preventDefault(); const say = t => { $('#login output').textContent = t; };
+  try {
+    if (nativeWindow) say(['Accedi nella pagina che si è aperta nel browser: poi Wax si collega da solo.', 'Log in on the page that has opened in your browser: Wax then connects by itself.'][lang]);
+    await api.login($('#client').value.trim()); if (nativeWindow) { $('#login').close(); link(); api.follow(live); }
+  } catch (x) { $('#login output').textContent = x.message; } };
+if (q.has('state')) {
+  history.replaceState(null, '', location.pathname);
+  try { await api.finish(q); } catch (x) { $('#login output').textContent = x.message; $('#login').showModal(); }
+}
+link();
+$('#login').onclick = e => { if (nativeWindow && e.target.closest('a')) { e.preventDefault(); window.__TAURI__.core.invoke('spotify_dashboard'); } };
+
+sounds.apply(E.cfg); speak();
+try {
+  await E.init(); const n = +(q.get('song') || 0); await play(n); app.pos = app.len * +(q.get('at') || .3);
+  if (!spoken) ask(true);
+  if (q.has('menu')) { app.open = true; app.row = Math.max(0, rows.findIndex(r => r.id === q.get('menu'))); draw(); songText(); }
+  let last = performance.now();
+  const step = dt => { const t = app.timer; if (t && !t.done) E.setBurn(Math.min(1, (Date.now() - t.from) / t.ms)); if (app.live) { const l = app.live; E.setTrack({ frac: (l.pos + (l.playing ? performance.now() - l.at : 0)) / l.dur }); E.frame(dt); return; } if (app.playing) app.pos += dt; if (app.pos > app.len) play(app.song + 1); E.setTrack({ frac: app.pos / app.len }); E.frame(dt); };
+  app.run = s => { for (let i = 0; i < s * 30; i++) step(1 / 30); };           // jump ahead, for still pictures
+  app.run(+(q.get('ahead') || 0)); app.ready = true; fullText(); link(); draw();
+  const loop = now => { if (app.away) return void setTimeout(() => loop(performance.now()), 300); requestAnimationFrame(loop); const dt = (now - last) / 1000; if (dt < (E.cfg.fps === '60' || E.slide ? .014 : .030)) return; last = now; if (E.dimTo === 0 && E.dim < .003) return; step(dt); };
+  requestAnimationFrame(loop);
+  if (api.connected && !q.has('demo')) api.follow(live);
+} catch (e) { $('#err').textContent = e.message; console.error(e); }
+</script>
+</body>
+</html>
