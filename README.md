@@ -33,7 +33,7 @@ Updates install over it only if they are signed with the same key: an APK you bu
 - **Lights:** candle, spotlight, wall light in the colours of the cover, lamp, window that follows the clock
 - **Weather outside:** rain, storm, wind or snow, seen in the light of the window and heard, with their own volume; white, pink or brown noise
 - **Materials:** turntable, metal, wall, shelf, wax
-- **Record:** speed, song title painted on the wall, finish
+- **Record:** speed, song title painted on the wall, clock (large on the wall or small at the top), finish
 - **Screen:** OLED care, brightness, sleep, sharpness, frame rate (not on a stick, which stays at 30), language
 
 | Remote | Keyboard | |
