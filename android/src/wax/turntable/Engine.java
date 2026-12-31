@@ -551,7 +551,7 @@ final class Engine implements Choreographer.FrameCallback {
         film0 = opt.film(opt.get("film"));
         bw = "bw".equals(opt.get("film"));
         oled = "on".equals(opt.get("oled"));
-        wallText = "wall".equals(opt.get("text"));
+        wallText = "wall".equals(opt.get("text")) || "wall".equals(opt.get("clock"));
         fast = "60".equals(opt.get("fps"));
         String s = opt.get("speed");
         rpm = s.equals("45") ? 45 : s.equals("slow") ? 10 : 33.333f;

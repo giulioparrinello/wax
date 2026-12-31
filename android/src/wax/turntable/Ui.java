@@ -25,8 +25,8 @@ final class Ui extends View {
     private long messageUntil, briefUntil;
     private boolean open, corner, asking, english;
     private int row, accent = 0xffffb05c;
-    private String leftText, leftShown = "";
-    private float menu, wheel, song, note, link, left, ask, slip, u;         // what is on its way: 0 hidden, 1 shown
+    private String leftText, leftShown = "", hourText, hourShown = "";
+    private float menu, wheel, song, note, link, left, ask, slip, hour, u;         // what is on its way: 0 hidden, 1 shown
     private Pair pair, shownPair;                            // the screen with the code for the phone
     private int stage;
     private float[] album = {1, .5f, .2f};
@@ -138,6 +138,14 @@ final class Ui extends View {
         wake();
     }
 
+    /** The time of day for the small clock at the top; null hides it. */
+    void hour(String s) {
+        if (s == null ? hourText == null : s.equals(hourText)) return;
+        hourText = s;
+        if (s != null) hourShown = s;
+        wake();
+    }
+
     void wake() {
         if (getVisibility() != VISIBLE) setVisibility(VISIBLE);
         last = 0;
@@ -178,7 +186,7 @@ final class Ui extends View {
         boolean painted = where.equals("wall") && opt.get("view").equals("room");
         corner = !open && !clockOpen && pair == null && !asking && !painted && !where.equals("off") && !(where.equals("brief") && now > briefUntil) && !title.isEmpty();
         boolean told = message != null && now < messageUntil;
-        float m0 = menu, w0 = wheel, s0 = song, n0 = note, l0 = link, r0 = left, a0 = ask, t0 = slip, c0 = clock;
+        float m0 = menu, w0 = wheel, s0 = song, n0 = note, l0 = link, r0 = left, a0 = ask, t0 = slip, c0 = clock, h0 = hour;
         clock = to(clock, clockOpen && pair == null ? 1 : 0, dt, 0.12f);
         menu = to(menu, open ? 1 : 0, dt, 0.08f);
         wheel = to(wheel, row, dt, 0.07f);
@@ -187,6 +195,7 @@ final class Ui extends View {
         link = to(link, pair != null ? 1 : 0, dt, 0.12f);
         left = to(left, leftText != null && !open && !clockOpen && pair == null && !told && !asking ? 1 : 0, dt, 0.25f);
         ask = to(ask, asking ? 1 : 0, dt, 0.2f);
+        hour = to(hour, hourText != null && !clockOpen && pair == null && !asking && (!open || current().id.equals("clock")) ? 1 : 0, dt, 0.25f);
         slip = to(slip, english ? 1 : 0, dt, 0.07f);
         if (song > 0) drawSong(c);
         if (note > 0) drawNote(c);
@@ -196,15 +205,22 @@ final class Ui extends View {
             text(c, regular, leftShown, 95 - regular.measureText(leftShown) / u, 52.6f, 1.55f, fade(0xc7f3e7d3, left));
             regular.clearShadowLayer();
         }
+        if (hour > 0) {
+            double m = System.currentTimeMillis() / 60_000, far = opt.get("oled").equals("on") ? 0.7 : 0;       // never the same pixels for long
+            narrow.setTextSize(2.9f * u);
+            narrow.setShadowLayer(1.6f * u, 0, 0, fade(0xaa000000, hour));
+            text(c, narrow, hourShown, 95 - narrow.measureText(hourShown) / u + (float) (Math.sin(m / 7) * far), 6.6f + (float) (Math.cos(m / 5) * far), 2.9f, fade(0xdbf3e7d3, hour));
+            narrow.clearShadowLayer();
+        }
         if (menu > 0) drawMenu(c);
         if (clock > 0) drawClock(c, clock);
         if (link > 0) drawPair(c, shownPair, link);
         if (ask > 0) drawAsk(c, ask);
-        if (menu != m0 || wheel != w0 || song != s0 || note != n0 || link != l0 || left != r0 || ask != a0 || slip != t0 || clock != c0) postInvalidateOnAnimation();
+        if (menu != m0 || wheel != w0 || song != s0 || note != n0 || link != l0 || left != r0 || ask != a0 || slip != t0 || clock != c0 || hour != h0) postInvalidateOnAnimation();
         else if (clockOpen) postInvalidateDelayed(endsAt > 0 ? Math.max(20, (endsAt - SystemClock.elapsedRealtime()) % 1000 + 5) : 5000);
         else if (told) postInvalidateDelayed(messageUntil - now + 20);
         else if (corner && where.equals("brief")) postInvalidateDelayed(Math.max(20, briefUntil - now + 20));
-        else if (menu == 0 && song == 0 && note == 0 && link == 0 && left == 0 && ask == 0 && clock == 0) post(() -> { if (clock == 0 && !clockOpen && menu == 0 && song == 0 && note == 0 && link == 0 && left == 0 && ask == 0 && !asking && !open && pair == null && leftText == null) setVisibility(GONE); });
+        else if (menu == 0 && song == 0 && note == 0 && link == 0 && left == 0 && ask == 0 && clock == 0 && hour == 0) post(() -> { if (hourText == null && hour == 0 && clock == 0 && !clockOpen && menu == 0 && song == 0 && note == 0 && link == 0 && left == 0 && ask == 0 && !asking && !open && pair == null && leftText == null) setVisibility(GONE); });
         // hidden means one layer less for the television to put together
     }
 
@@ -410,7 +426,29 @@ final class Ui extends View {
 
     // ---------- the title as paint on the wall ----------
 
-    static Bitmap wall(Context c, String title, String artist) {
+    /** With the time, that is what is large, and the song small underneath. */
+    static Bitmap wall(Context c, String time, String title, String artist) {
+        if (time == null) return wall(c, title, artist);
+        Bitmap b = Bitmap.createBitmap(1024, 384, Bitmap.Config.ARGB_8888);
+        Canvas g = new Canvas(b);
+        g.drawColor(Color.BLACK);
+        boolean song = title != null && !title.isEmpty();
+        line(g, font(c, 600, 62), time, song ? 240 : 268, song ? 214 : 288, 255);
+        if (song) { line(g, font(c, 600, 62), title, 60, 300, 255); line(g, font(c, 400, 100), artist, 40, 354, 209); }
+        return b;
+    }
+
+    private static void line(Canvas g, Paint q, String s, float size, float y, int alpha) {
+        q.setTextAlign(Paint.Align.CENTER);
+        q.setColor(Color.WHITE);
+        q.setAlpha(alpha);
+        q.setTextSize(size);
+        float w = q.measureText(s);
+        if (w > 980) q.setTextScaleX(980 / w);
+        g.drawText(s, 512, y, q);
+    }
+
+    private static Bitmap wall(Context c, String title, String artist) {
         Bitmap b = Bitmap.createBitmap(1024, 384, Bitmap.Config.ARGB_8888);
         Canvas g = new Canvas(b);
         g.drawColor(Color.BLACK);

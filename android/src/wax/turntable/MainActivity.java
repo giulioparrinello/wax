@@ -270,8 +270,9 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Pl
         if (s == null || !s.playing) { if (pausedAt == 0) pausedAt = SystemClock.elapsedRealtime(); }
         else { if (pausedAt != 0) touch(); pausedAt = 0; }
         if (s == null) {
-            if (song != null) { engine.setTrack(null, false, 0, 1, null, 0); engine.setText(Ui.wall(this, "", "")); ui.song("", "", false); }
+            if (song != null) { engine.setTrack(null, false, 0, 1, null, 0); ui.song("", "", false); }
             song = null;
+            paint();
             return;
         }
         song = s;
@@ -279,7 +280,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Pl
         engine.setTrack(s.id, s.playing, s.pos, s.dur, s.bands, s.band);
         if (change) {
             ui.song(s.title, s.artist, true);
-            engine.setText(Ui.wall(this, s.title, s.artist));
+            paint();
             if (opt.get("tour").equals("song") && viewAt != 0) nextView();
             if (viewAt == 0) viewAt = SystemClock.elapsedRealtime();
         }
@@ -302,6 +303,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Pl
             h.postDelayed(this, 1000);
             long now = SystemClock.elapsedRealtime();
             tickTimer(now);
+            tickHour();
             String s = opt.get("sleep");
             boolean sleep = night || pair == null && !s.equals("never") && pausedAt != 0 && now - Math.max(pausedAt, touchedAt) > Integer.parseInt(s) * 60_000L;
             if (sleep != asleep) {
@@ -313,6 +315,31 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Pl
             if (opt.get("tour").equals("10") && !asleep && !ui.open() && viewAt != 0 && now - viewAt > 600_000) nextView();
         }
     };
+
+    // ---------- clock ----------
+
+    private String hour = "", painted;
+
+    private void tickHour() {
+        java.util.Calendar d = java.util.Calendar.getInstance();
+        boolean twelve = "en".equals(opt.get("lang")) && !android.text.format.DateFormat.is24HourFormat(this);
+        int n = d.get(java.util.Calendar.HOUR_OF_DAY), m = d.get(java.util.Calendar.MINUTE);
+        String s = (twelve ? (n + 11) % 12 + 1 : n) + (m < 10 ? ":0" : ":") + m;
+        if (s.equals(hour)) return;
+        hour = s;
+        paint();
+    }
+
+    /** What is written on the wall, again only when it changes; the small clock where the wall is not in view. */
+    private void paint() {
+        boolean room = opt.get("view").equals("room"), large = opt.get("clock").equals("wall");
+        ui.hour(opt.get("clock").equals("off") || large && room ? null : hour);
+        boolean text = song != null && (!large || opt.get("text").equals("wall"));
+        String title = text ? song.title : "", artist = text ? song.artist : "", now = (large ? hour : "") + '\n' + title + '\n' + artist;
+        if (now.equals(painted)) return;
+        painted = now;
+        engine.setText(Ui.wall(this, large ? hour : null, title, artist));
+    }
 
     private void touch() {
         touchedAt = SystemClock.elapsedRealtime();
@@ -326,10 +353,11 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Pl
     // ---------- remote ----------
 
     private void apply(String id) {
-        if ("lang".equals(id)) account();
+        if ("lang".equals(id)) { account(); hour = ""; }
         if (("candle".equals(id) || "preset".equals(id)) && burntOut) newCandle();      // whoever touches the light wants a candle
         engine.optionsChanged();
         sounds.set(opt);
+        if (hour.isEmpty()) tickHour(); else paint();
         if (id == null || id.equals("sharp") || id.equals("view")) {
             if ("sharp".equals(id)) { size[0] = least(0); size[1] = least(1); Options.prefs(this).edit().putInt("size0", 0).putInt("size1", 0).apply(); }
             sharpness();
