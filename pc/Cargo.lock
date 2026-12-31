@@ -3737,7 +3737,7 @@ dependencies = [
 
 [[package]]
 name = "wax"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "open",
  "tauri",
