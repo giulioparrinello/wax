@@ -1,0 +1,29 @@
+# Builds the Windows program and its installer from this repository, on GitHub's own machines.
+# By hand from the Actions page, or by pushing a tag such as v0.3.1: that also prepares a draft release.
+name: Windows
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: powershell
+        run: pc/build.ps1 -Installer
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wax-windows
+          path: windows/*.exe
+          if-no-files-found: error
+      - name: Draft release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME windows/Wax-setup.exe windows/Wax.exe apk/wax.apk --draft --generate-notes
