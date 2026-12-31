@@ -1,0 +1,19 @@
+[package]
+name = "wax"
+version = "0.3.3"
+description = "Your music on a turntable, by candlelight"
+license = "MIT"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", default-features = false, features = ["wry", "x11", "compression", "tray-icon"] }
+tauri-plugin-single-instance = "2"
+open = "5"
+
+[profile.release]
+opt-level = "s"
+panic = "abort"
+strip = true
