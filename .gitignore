@@ -1,0 +1,8 @@
+*.keystore
+*.idsig
+__pycache__/
+android/assets/
+
+pc/dist/
+pc/target/
+pc/gen/

@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.exe binary
+*.apk binary
+*.bin binary
+*.webp binary
+*.bmp binary
+*.ico binary
+*.png binary
+*.jpg binary
+*.ogg binary
+*.woff2 binary
+*.ttf binary
